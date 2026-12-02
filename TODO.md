@@ -119,3 +119,57 @@ are fixed yet; each names the record carrying the reasoning.
       default right, since nobody revisits a build file that appears to work.
 
 ## Next session: cme interactive mode
+
+## GitHub
+
+- [ ] issue #8 release_notes.md
+      It should be possible for cmt to update a release notes based on changes in the codemeta.json file using `.version`, `.releaseNotes`, `.dateModified` and `.datePublished`.  This would be helpful when automate release processes.
+- [ ] issue #13 Add support for creating Web Component projects
+      Web Components use a different installation workflow and would benefit from having their own flavor of project setup. The Makefile is much more minimal.  The installer.ps1, installer.sh are not needed since you'd use something like `deno add ...` to add them to a project. The publish.bash isn't needed as you'd use something like `deno publish` to publish to jsr.io.  An INSTALL.md would still be useful since it could explain the how to use the web components directly from the project's website (e.g. use the various links included in CodeMeta 3).
+- [ ] issue #16 main.ts and helptext.ts
+      These two files are becoming idiomatic in the TypeScript I am writing. It'd be nice to generate them with the basic template code ready to extend.
+- [ ] issue #23 The lang option doesn't seem correct, maybe it should be project type?
+      The types of files generated are impacted by both the language of implementation and the deployment context. Example JavaScript might be a target but how you install the package will very depending on if you're targeting browser only, Deno only or the browser and Deno.
+
+      I can also see CMTools being used for documentation projects like a breamer presentation rendered with Pandoc. The `--lang` option doesn't seem a good fit there.
+
+      As the number of generated files increases the transform.ts module is going to get long.  Maybe transform.ts holds the defaults then there is additional modules for project type, e.g. `transform_jsbrowser.ts`, `transform_pandoc.ts`.
+- [ ] issue #24 Need to have CMTools generate files for a datasetd based project
+      Building dataset based projects could benefit greatly by a using CMTools to bootstrap.  The codemeta.json file can provide the details of the specific versions required for Dataset, it could generate a default setups (e.g. setup.bash and setup.ps1). It could create a default YAML file for datasetd along with a skeleton htdocs tree. This could encourage the adoption of CMTools as well as Dataset for web application builds.
+- [ ] issue #29 Configuration beyond codemeta.json
+      Integrate CL-web-component elements in page.tmpl, page.hbs
+
+      I'm adopting footer-global on my project documentation sites from CL-web-component. It'd be nice to update the page.tmpl, page.hbs generated files to reflect that but I am concerned about making CMTools too specific to DLD/Caltech Library. The easy way would be to introduce some configuration option. The problem is when I look at repositories I'm seeing lots of configuration files that ultimately need to be managed. That's a success problem.
+
+      The deno-tasks.json generation faces a similar problem, it needs to know the executable and source file names to generate the cross compile statements needed to automate releasing software using Deno from a Makefile (or PowerShell script).
+
+      An idea I've had is that configuration of CMTools is NOT a repository specific solution. CMTools could look to a configuration in the home directory that applies rules based on a repositories' group affiliation (e.g. caltechlbirary versus rsdoiel), specifics for a repos (e.g. CMTools has two executables, `cme` and `cmt`). This would be outside the repository to avoid cluttering things up.
+
+      If I can identify that I am working on a group project (e.g. using Git's remote paths), I could maintain an association with templates. These could then determine what results page.tmpl or page.hbs (or deno-tasks.json) produce. This would involve a more elaborate installation process the first time CMTools was run. I would need to confirm that a single approach would work across macOS and Windows.
+
+      More thought is needed before I start trying to plan a code solution.
+- [ ] issue #31 helptext.ts, helptext.py and helptext.go
+      I've adopted the practice of including my help text in a specific file to make it easier to manage.  These are very formulaic and would be nice to generate from `cmt`. The always have a `helpFmt` function and the `helpText` or similar constant holding the Pandoc man page friendly CommonMark markup.
+- [ ] issue #33 search.md geneation improvements required.
+      The configuration for PageFind needs to respect the relative path to where it is installed for linked content. This will let the PageFind work on an individual site on a development machine and when the website is published via GitHub.
+
+      Here's an example script element.
+
+      ```
+      <script>
+          window.addEventListener('DOMContentLoaded', (event) => {
+              new PagefindUI({ 
+                  element: "#search",
+                  basePath: "./",
+              });
+          });
+      </script>
+      ```
+
+      The second problem is that you should be able to link directly to a search result via the `q=` parameter. I need to integrate that into this JavaScript template.
+- [ ] issue #34 Rename build.ps1 to make.ps1
+      The build.ps1 script for building on Windows should  be renamed to make.ps1. It should also support the basic actions of build, install, website and release. 
+- [ ] issue #35 Retire Project
+      This project is no longer necessary. The codemeta.json spec is sufficiently handled by Claude Code and nolonger requires tooling to maintain. Additional it is language model systems like Claude Code and easily maintain version references and links in project documentation.
+
+      The group has decided CMTools should not provide scaffolding so that removes any need for CMTools moving forward. My projects should start deprecating the use cmt tools in favor of language model harness maintain the specific details of versions and metadata.
